@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GlimmerGen: The World's Shadiest App (Educational Simulation)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E✨%3C/text%3E%3C/svg%3E">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <!-- Presenter controls: NOT part of the simulated app. Shortcuts: V, A, B, 1-5 -->
+  <div id="presenter">
+    <div class="p-brand">COP 4931 · Project 3 · <b>The World's Shadiest App</b></div>
+    <div class="p-group seg" title="V">
+      <button data-set-version="v1">V1 · Shady</button>
+      <button data-set-version="v2">V2 · Redesigned</button>
+    </div>
+    <div class="p-group">
+      <button id="tgl-audit" title="A">🏷️ Audit labels</button>
+      <button id="tgl-behind" title="B">🕵️ Behind the scenes</button>
+    </div>
+    <div class="p-group stages">
+      <button data-stage="search" title="1">1 Search</button>
+      <button data-stage="create" title="2">2 Create</button>
+      <button data-stage="edit" title="3">3 Edit</button>
+      <button data-stage="selfie" title="4">4 Selfie</button>
+      <button data-stage="account" title="5">5 Account</button>
+    </div>
+    <div class="p-group">
+      <button id="btn-ff" title="Jump the counter to 19/20">⏩ Skip to 19</button>
+      <button id="btn-reset">↺ Reset</button>
+      <a href="/operator" target="_blank" rel="noopener">Operator console ↗</a>
+      <a href="/learn" target="_blank" rel="noopener">Debrief ↗</a>
+      <a href="/chains" target="_blank" rel="noopener">Attack chains ↗</a>
+    </div>
+  </div>
+
+  <div id="stage">
+    <!-- The victim's screen -->
+    <section id="device">
+      <div id="browser">
+        <div class="b-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="b-nav">‹ ›</span>
+          <div class="b-url"><span class="lock">🔒</span><span id="url">searchly.test</span><span class="incog-badge">🕶️ Incognito</span></div>
+        </div>
+        <div id="viewport"></div>
+      </div>
+      <div id="device-overlay"></div>
+    </section>
+
+    <!-- What happens behind the scenes -->
+    <aside id="behind"></aside>
+  </div>
+
+  <footer class="disclaimer">Educational simulation for COP 4931 (HCI Security). No malware, no real permission requests: your photos, files, camera and screen are never accessed. The only real data collected is a browser fingerprint, stored in a local database on this machine.</footer>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

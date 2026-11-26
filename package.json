@@ -1,0 +1,17 @@
+{
+  "name": "glimmergen-shady-app-simulation",
+  "version": "1.0.0",
+  "description": "COP 4931 Project 3 redesign: an educational simulation of the 'world's shadiest' AI image generator and its redesigned, privacy-respecting Version 2.",
+  "main": "server/server.js",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server/server.js",
+    "reset": "node --disable-warning=ExperimentalWarning -e \"require('./server/db').resetAll(); console.log('Database wiped.')\"",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

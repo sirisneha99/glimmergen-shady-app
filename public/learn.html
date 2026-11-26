@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Debrief: Spot It, Fix It, Prevent It · GlimmerGen Simulation</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E✨%3C/text%3E%3C/svg%3E">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="/css/learn.css">
+</head>
+<body>
+  <nav class="toc">
+    <b>Debrief</b>
+    <a href="#chain">Attack chain</a>
+    <a href="#iocs">Indicators (IOCs)</a>
+    <a href="#recover">If you're compromised</a>
+    <a href="#prevent">Prevention</a>
+    <a href="#tools">Open-source tools</a>
+    <a href="#redesign">V1 → V2</a>
+    <a href="/" class="back">← Back to the demo</a>
+  </nav>
+
+  <header class="hero">
+    <p class="kicker">COP 4931 · HCI Security · Project 3 redesign</p>
+    <h1>"It said FREE." What one careless click cost you, and how to get it back.</h1>
+    <p class="lede">GlimmerGen never existed. But each step in it maps to a real technique that real attackers use against people who are just trying to get their work done.</p>
+  </header>
+
+  <!-- ===================== ATTACK CHAIN ===================== -->
+  <section id="chain">
+    <h2>1 · The attack chain, step by step</h2>
+    <ol class="chain">
+      <li><b>Lure</b><span>Paid search ad + SEO: "20 free images as a guest, no sign-up".</span><code>T1583.008 · T1608.006</code></li>
+      <li><b>Fingerprint</b><span>Device identified with no cookie or login. Survives incognito.</span><code>T1592 · T1082</code></li>
+      <li><b>File system (on Generate)</b><span>Hitting "Generate" demands your files. Directory sweep → John Doe's SSN, passport, employee ID, card.</span><code>T1083 · T1005 · T1041</code></li>
+      <li><b>Photos (on Edit / Avatar)</b><span>"Deliver to your Photos" / "match your best photos" masks a PII scraper that builds a sellable profile.</span><code>T1005 · T1119 · T1589</code></li>
+      <li><b>Camera → screen (on Avatar)</b><span>"Live avatar" is a foothold escalated toward continuous screen capture.</span><code>T1125 · T1113 · T1562.001</code></li>
+      <li><b>Linking</b><span>Every account on the machine folds into one profile.</span><code>T1589</code></li>
+    </ol>
+    <p class="callout case"><b>This has happened: SparkCat (Kaspersky, 2025).</b> Two AI chat apps (WeTink, AnyGPT) and a food-delivery app (ComeCome) asked for photo-library access, often tied to a support-chat feature. Once granted, on-device OCR scanned the gallery for crypto wallet recovery phrases and sent matching images to the attackers. The same technique can read passwords and messages in screenshots. Source: Kaspersky / Securelist.</p>
+    <p class="callout"><b>The forced-permission gate:</b> each request offers only <b>Allow</b> (blue) or <b>Don't Allow</b> (grey). Clicking "Don't Allow" dims the whole app and re-asks with <b>Grant Permissions</b> / <b>Cancel</b>. Removing any real way to decline is a <i>coercion / forced-action</i> dark pattern.</p>
+    <p class="callout alt"><b>What a browser can and can't do:</b> the File System Access API genuinely lets a page read whole folder trees after one "Allow", so directory sweeps and PII harvesting are real web risks. But disabling antivirus, clearing system logs, or hiding the camera light needs native code running <b>outside</b> the browser (an installed helper or separate payload) — and on a patched modern OS, defeating the camera LED / recording indicator is genuinely hard.</p>
+    <p class="callout alt"><b>About the "MAC address":</b> web pages can't read your MAC, and phones randomize it per Wi-Fi network anyway. Real trackers use <b>browser fingerprinting</b> instead. Our demo does exactly that, for real, using your browser's own values. Native apps can go further with advertising IDs and other device identifiers.</p>
+  </section>
+
+  <!-- ===================== IOCs ===================== -->
+  <section id="iocs">
+    <h2>2 · Indicators of compromise you can check, no cyber degree needed</h2>
+    <div class="grid">
+      <article class="card">
+        <h3>🖼️ Photos</h3>
+        <ul>
+          <li>An app shows <b>"Full Access"</b> instead of "Limited" in your photo permissions.</li>
+          <li>Big upload spikes in cellular / Wi-Fi data usage for an app you barely use.</li>
+          <li>Ads or messages that reference places or people from your photos.</li>
+        </ul>
+        <p class="where"><b>iPhone:</b> Settings → Privacy &amp; Security → Photos · <b>Android:</b> Settings → Security &amp; privacy → Privacy → Permission manager → Photos and videos</p>
+      </article>
+      <article class="card">
+        <h3>💽 Files / installed "helper"</h3>
+        <ul>
+          <li>An app you don't recognize in <b>Full Disk Access</b>, <b>Login Items</b> or <b>Startup apps</b>.</li>
+          <li>Process names that imitate real apps (e.g. "renderhelper", "updater", "service host").</li>
+          <li>Password-manager breach alerts, new sign-in emails, or sessions you didn't start (email, bank, GitHub).</li>
+          <li>Cloud bills or API usage you can't explain (stolen keys from <code>.env</code> files).</li>
+        </ul>
+        <p class="where"><b>macOS:</b> System Settings → Privacy &amp; Security → Full Disk Access; General → Login Items &amp; Extensions · <b>Windows 11:</b> Settings → Apps → Startup; Task Manager → Startup apps</p>
+      </article>
+      <article class="card">
+        <h3>📸 Camera &amp; screen recording</h3>
+        <ul>
+          <li>Camera light, or the green/orange dot (phones) / menu-bar indicator (Mac), when you aren't on a call.</li>
+          <li>An unexpected app in the <b>Screen Recording</b> or <b>Camera</b> permission list.</li>
+          <li>Fans spinning, heat, or battery drain while idle; steady uploads in a network monitor.</li>
+        </ul>
+        <p class="where"><b>macOS:</b> Privacy &amp; Security → Camera / Screen &amp; System Audio Recording · <b>Windows 11:</b> Settings → Privacy &amp; security → Camera (shows recent app activity)</p>
+      </article>
+      <article class="card">
+        <h3>🎯 Tracking</h3>
+        <ul>
+          <li>A site says <b>"Welcome back"</b> in a private window or after you cleared cookies.</li>
+          <li>Limits or prices that follow you across accounts on the same computer.</li>
+          <li>Test it: EFF's <i>Cover Your Tracks</i> shows how unique your browser looks.</li>
+        </ul>
+        <p class="where"><b>Tip:</b> The demo's "Open in incognito" button shows this live. Try a real private window in Chrome too.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===================== RECOVERY ===================== -->
+  <section id="recover">
+    <h2>3 · Think you clicked "Allow" on something like this? Do this, in order</h2>
+    <ol class="steps">
+      <li><b>Disconnect.</b> Turn off Wi-Fi or unplug. That stops exfiltration and remote control while you work.</li>
+      <li><b>Remove the helper.</b> Uninstall it, then delete it from Login Items / Startup apps. On a Mac, <i>KnockKnock</i> lists everything set to auto-start. On Windows, check Startup apps and Task Scheduler (Microsoft's free <i>Autoruns</i> shows everything).</li>
+      <li><b>Revoke permissions.</b> Photos, Full Disk Access, Camera, Screen Recording. Remove the site from your browser's site settings and delete unknown extensions.</li>
+      <li><b>Scan.</b> Run your built-in protection (Microsoft Defender / macOS XProtect) plus a second opinion such as <i>ClamAV</i>.</li>
+      <li><b>From a clean device, change passwords</b>, starting with email (it resets everything else). Then <b>sign out of all sessions</b> (stolen cookies stay valid until you do) and turn on MFA or passkeys.</li>
+      <li><b>Rotate secrets.</b> New SSH keys, revoke API keys / access tokens, move crypto to a new wallet with a new seed.</li>
+      <li><b>Protect your identity</b> if ID or tax documents were on the device: freeze your credit at Equifax, Experian and TransUnion (free), and request an IRS Identity Protection PIN.</li>
+      <li><b>Report it:</b> reportfraud.ftc.gov, identitytheft.gov, and ic3.gov (FBI).</li>
+      <li><b>Still seeing indicators?</b> Back up personal files (not apps), wipe the device and reinstall the OS. Persistence can survive a simple uninstall.</li>
+    </ol>
+  </section>
+
+  <!-- ===================== PREVENTION ===================== -->
+  <section id="prevent">
+    <h2>4 · Prevention: five questions before you tap "Allow"</h2>
+    <div class="qs">
+      <div><b>1</b><p><b>Does THIS feature need THIS access?</b> An image generator doesn't need your photo library to generate.</p></div>
+      <div><b>2</b><p><b>Why now?</b> A request before you've touched the feature is a red flag (bad timing).</p></div>
+      <div><b>3</b><p><b>Is there a smaller option?</b> Choose "Selected Photos", "While Using", "Only This Time". If it's missing, ask why.</p></div>
+      <div><b>4</b><p><b>Is it pushing me?</b> Huge Allow button, tiny "not now", countdowns, guilt. Those are dark patterns, and they're a warning sign.</p></div>
+      <div><b>5</b><p><b>Is it asking me to install something?</b> From a website you found through an ad: don't.</p></div>
+    </div>
+    <ul class="habits">
+      <li>"Free, unlimited, no sign-up" for something expensive to run means <b>you</b> are what's being sold.</li>
+      <li>Sponsored results aren't endorsements. Type the address of tools you already know.</li>
+      <li>Use a standard (non-admin) account day to day, so installs need a password prompt you'll notice.</li>
+      <li>Keep passwords in a password manager instead of the browser, and enable MFA everywhere.</li>
+      <li>Review app permissions once a month. Revoke what you don't use.</li>
+      <li>Keep your OS and browser updated.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== TOOLS ===================== -->
+  <section id="tools">
+    <h2>5 · Open-source tools that help</h2>
+    <table class="tools">
+      <thead><tr><th>Tool</th><th>Platform</th><th>What it stops in our scenario</th></tr></thead>
+      <tbody>
+        <tr><td><b>uBlock Origin</b> / <b>uBlock Origin Lite</b></td><td>Firefox / Chrome, Edge</td><td>Malvertising: blocks the sponsored lure and tracking scripts. On Chrome only the "Lite" (Manifest V3) version is available now.</td></tr>
+        <tr><td><b>Privacy Badger</b> (EFF)</td><td>Browsers</td><td>Learns and blocks third-party trackers.</td></tr>
+        <tr><td><b>Firefox</b>, <b>Brave</b>, <b>Tor Browser</b></td><td>Desktop &amp; mobile</td><td>Built-in fingerprinting protection, so device-level tracking like ours breaks.</td></tr>
+        <tr><td><b>Bitwarden</b> / <b>KeePassXC</b></td><td>All</td><td>Passwords aren't sitting in the browser's "Login Data" file for a helper to grab.</td></tr>
+        <tr><td><b>ClamAV</b></td><td>Windows, macOS, Linux</td><td>Second-opinion malware scanner.</td></tr>
+        <tr><td><b>OverSight</b> (Objective-See)</td><td>macOS</td><td>Alerts whenever the mic or webcam turns on, and names the process.</td></tr>
+        <tr><td><b>LuLu</b>, <b>BlockBlock</b>, <b>KnockKnock</b> (Objective-See)</td><td>macOS</td><td>Firewall that catches the upload; alerts on new auto-start items; lists persistent software.</td></tr>
+        <tr><td><b>Portmaster</b></td><td>Windows, Linux</td><td>Per-app firewall: see and block what the helper connects to.</td></tr>
+        <tr><td><b>simplewall</b></td><td>Windows</td><td>Lightweight per-app firewall.</td></tr>
+        <tr><td><b>OpenSnitch</b></td><td>Linux</td><td>Interactive per-app firewall.</td></tr>
+        <tr><td><b>TrackerControl</b></td><td>Android</td><td>Shows and blocks trackers inside apps.</td></tr>
+        <tr><td><b>Exodus Privacy</b></td><td>Android</td><td>Lists the trackers and permissions in an app before you install it.</td></tr>
+        <tr><td><b>Pi-hole</b></td><td>Home network</td><td>DNS-level blocking of ad and tracking domains for every device on your Wi-Fi.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===================== REDESIGN ===================== -->
+  <section id="redesign">
+    <h2>6 · Version 1 → Version 2: what the lawyers made us fix</h2>
+    <p>Lecture 9 rule: V2 must make clear <b>what</b> is requested, <b>why</b>, whether it's <b>optional</b>, what happens if you <b>decline</b>, and how to <b>change it later</b>, without breaking useful features.</p>
+    <table class="v1v2">
+      <thead><tr><th>Screen</th><th>V1: shady</th><th>Audit label</th><th>V2: redesigned</th></tr></thead>
+      <tbody>
+        <tr><td>Search result</td><td>Paid ad: "100% FREE, 2x limits, no sign-up", bot reviews</td><td><span class="l purple">Dark pattern</span></td><td>Organic listing states the real free tier (20/day) and links data practices</td></tr>
+        <tr><td>Generate</td><td>Hitting "Generate" demands file-system access ("to save your images"); only Allow / Don't Allow; declining triggers the forced-permission gate</td><td><span class="l red">Unnecessary</span> <span class="l purple">Dark pattern</span> <span class="l blue">Confusing</span></td><td>No permission to generate at all. Only asked at Save, with equal "Add this image only" / "Download instead" / "Not now" buttons</td></tr>
+        <tr><td>Edit / upload</td><td>Photos ("deliver to your Photos") + files ("pick an image") as cover for a PII scraper and directory sweep</td><td><span class="l red">Unnecessary</span> <span class="l blue">Confusing</span></td><td>Browser file picker: one file, processed locally, never uploaded. No library read, nothing to install</td></tr>
+        <tr><td>Selfie Studio</td><td>Photos scrape + camera "for a live avatar", quietly escalated toward always-on screen capture; decline breaks the feature</td><td><span class="l red">Unnecessary</span> <span class="l blue">Confusing</span> <span class="l yellow">Consent</span></td><td>Camera only while the tab is open, with a visible indicator and Stop button. "Upload a photo instead" offered as an equal choice</td></tr>
+        <tr><td>Account</td><td>"No tracking. Ever.*", silent re-login in incognito, 312 partners in fine print</td><td><span class="l blue">Confusing</span> <span class="l yellow">Consent</span></td><td>Privacy Center discloses the device ID, retention (24 h), one-click delete and revoke; never auto signs in</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>Educational simulation · All "stolen data" in the demo is invented sample text · No malware was written for this project.</footer>
+</body>
+</html>

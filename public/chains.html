@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attack chains: three pathways (Educational Simulation)</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="/css/chains.css">
+</head>
+<body>
+  <nav class="bar">
+    <b>Attack chains</b>
+    <a href="#generate">Image Generation</a><a href="#edit">Image Editing</a><a href="#avatar">Avatar Generation</a>
+    <span class="sp"></span><a href="/">← Demo</a><a href="/learn">Debrief</a>
+  </nav>
+
+  <main id="slides">
+
+    <!-- ============ PATHWAY 1 ============ -->
+    <section class="slide" id="generate">
+      <header><h1>Attack chain</h1><p class="path">Pathway: Image Generation</p></header>
+      <ol class="flow">
+        <li><i>1</i><h3>Lure</h3>
+          <p class="see"><b>User sees</b> A top search result: "20 free images as a guest".</p>
+          <p class="adv"><b>Behind the scenes</b> Paid ad + SEO. Fake reviews. Brand-new domain.</p>
+          <code>T1583.008 · T1608.006</code></li>
+        <li><i>2</i><h3>Hook</h3>
+          <p class="see"><b>User sees</b> A clean studio. Types a prompt, hits Enter.</p>
+          <p class="adv"><b>Behind the scenes</b> Device quietly fingerprinted. No login needed to track.</p>
+          <code>T1592 · T1082</code></li>
+        <li class="hot"><i>3</i><h3>Permission ask</h3>
+          <p class="see"><b>User sees</b> "Access your files and folders to save your images." Only Allow / Don't Allow.</p>
+          <p class="adv"><b>Behind the scenes</b> Not needed to generate. "Don't Allow" dims the page and re-asks.</p>
+          <code>Forced action · bad timing</code></li>
+        <li class="hot"><i>4</i><h3>Exposure</h3>
+          <p class="see"><b>User sees</b> Nothing. The image appears as promised.</p>
+          <p class="adv"><b>Behind the scenes</b> Folders are browsed and valuable ones ranked: IDs, tax, work files.</p>
+          <code>T1083 · T1005</code></li>
+        <li class="bad"><i>5</i><h3>Impact</h3>
+          <p class="see"><b>User sees</b> Nothing yet.</p>
+          <p class="adv"><b>Behind the scenes</b> Personal documents (sample: John Doe's ID and card details) sent off-device.</p>
+          <code>T1041 · identity theft</code></li>
+      </ol>
+      <div class="foot">
+        <div><h4>Spot it (IOCs)</h4><ul>
+          <li>A site asks for file/folder access just to create an image</li>
+          <li>Upload spikes from a browser tab that "only generated an image"</li>
+          <li>The site stays "unusable" until you click Allow</li></ul></div>
+        <div><h4>Contain it</h4><ul>
+          <li>Close the tab; remove the site's file access in browser Site settings</li>
+          <li>Change passwords and watch accounts for the documents that were exposed</li>
+          <li>Freeze credit if ID or tax documents were in those folders</li></ul></div>
+      </div>
+    </section>
+
+    <!-- ============ PATHWAY 2 ============ -->
+    <section class="slide" id="edit">
+      <header><h1>Attack chain</h1><p class="path">Pathway: Image Editing</p></header>
+      <ol class="flow">
+        <li><i>1</i><h3>Lure</h3>
+          <p class="see"><b>User sees</b> The same "free, no sign-up" result.</p>
+          <p class="adv"><b>Behind the scenes</b> Paid ad + SEO. Trust built with fake ratings.</p>
+          <code>T1583.008 · T1608.006</code></li>
+        <li><i>2</i><h3>Hook</h3>
+          <p class="see"><b>User sees</b> "Edit Images": upload a photo, apply filters.</p>
+          <p class="adv"><b>Behind the scenes</b> Fingerprint links every visit and account to one device.</p>
+          <code>T1592 · T1589</code></li>
+        <li class="hot"><i>3</i><h3>Photos ask</h3>
+          <p class="see"><b>User sees</b> "Allow Photos so we can deliver your results to your Photos folder."</p>
+          <p class="adv"><b>Behind the scenes</b> Real aim is reading the whole library, not delivering one file.</p>
+          <code>Masked purpose · Allow / Don't Allow only</code></li>
+        <li class="hot"><i>4</i><h3>Files ask</h3>
+          <p class="see"><b>User sees</b> "Choose an image to upload."</p>
+          <p class="adv"><b>Behind the scenes</b> Folder structure mapped to find where the most personal data lives.</p>
+          <code>T1083 · T1005</code></li>
+        <li class="bad"><i>5</i><h3>Impact</h3>
+          <p class="see"><b>User sees</b> Their edited photo.</p>
+          <p class="adv"><b>Behind the scenes</b> Screenshots scanned for IDs and credentials. A profile of the person, their associates and interests is built and sold.</p>
+          <code>T1119 · T1589 · data brokers</code></li>
+      </ol>
+      <div class="foot">
+        <div><h4>Spot it (IOCs)</h4><ul>
+          <li>Photos or file access requested to edit a single image</li>
+          <li>Targeted ads or messages that reflect people and places from your photos</li>
+          <li>"Full library" shown in photo permissions instead of "selected photos"</li></ul></div>
+        <div><h4>Contain it</h4><ul>
+          <li>Revoke Photos and file access; clear the site's data</li>
+          <li>Rotate any password or code that appeared in a screenshot</li>
+          <li>Delete old screenshots of IDs, cards and codes; use selected-photos access going forward</li></ul></div>
+      </div>
+    </section>
+
+    <!-- ============ PATHWAY 3 ============ -->
+    <section class="slide" id="avatar">
+      <header><h1>Attack chain</h1><p class="path">Pathway: Avatar Generation</p></header>
+      <ol class="flow">
+        <li><i>1</i><h3>Lure</h3>
+          <p class="see"><b>User sees</b> "Turn yourself into an anime hero. Free."</p>
+          <p class="adv"><b>Behind the scenes</b> Fun, shareable hook that lowers a user's guard.</p>
+          <code>T1583.008 · T1608.006</code></li>
+        <li class="hot"><i>2</i><h3>Photos ask</h3>
+          <p class="see"><b>User sees</b> "Allow Photos to match your best pictures."</p>
+          <p class="adv"><b>Behind the scenes</b> Same library read as the Editing pathway.</p>
+          <code>T1005 · T1119</code></li>
+        <li class="hot"><i>3</i><h3>Camera ask</h3>
+          <p class="see"><b>User sees</b> "Allow camera to create your live avatar."</p>
+          <p class="adv"><b>Behind the scenes</b> Camera is a legitimate-looking foothold. Only Allow / Don't Allow.</p>
+          <code>T1125</code></li>
+        <li class="hot"><i>4</i><h3>Escalation</h3>
+          <p class="see"><b>User sees</b> A working avatar preview.</p>
+          <p class="adv"><b>Behind the scenes</b> Goal: move from a camera preview to ongoing view of the screen, ideally unnoticed. Realistically needs software installed outside the browser.</p>
+          <code>T1113 · privilege escalation</code></li>
+        <li class="bad"><i>5</i><h3>Impact</h3>
+          <p class="see"><b>User sees</b> Nothing.</p>
+          <p class="adv"><b>Behind the scenes</b> Browsing, email, bank, work and university sign-ins exposed to whoever is watching.</p>
+          <code>Credential theft · account takeover</code></li>
+      </ol>
+      <div class="foot">
+        <div><h4>Spot it (IOCs)</h4><ul>
+          <li>Camera or recording indicator on when you are not using it</li>
+          <li>An unfamiliar app listed under Camera or Screen Recording permissions</li>
+          <li>New sign-in alerts for email, bank or school accounts</li></ul></div>
+        <div><h4>Contain it</h4><ul>
+          <li>Disconnect from the network; revoke camera and screen permissions</li>
+          <li>Remove unknown apps and startup items; run a full scan</li>
+          <li>From a clean device: change passwords, sign out everywhere, enable MFA</li></ul></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Scale the fixed 1440x810 slides to fit the window (does not affect exports).
+    const fit = () => document.documentElement.style.setProperty('--z', Math.min(1, (innerWidth - 24) / 1440));
+    fit(); addEventListener('resize', fit);
+  </script>
+</body>
+</html>
